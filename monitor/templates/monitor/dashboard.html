@@ -10,24 +10,113 @@
     />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
+        :root {
+            --ink: #18212f;
+            --muted: #647084;
+            --panel: #ffffff;
+            --line: #d9e2ec;
+            --voltage: #148a73;
+            --current: #b42318;
+            --surface: #f6f8fb;
+        }
+
         body {
-            background: radial-gradient(circle at top, #f4f7ff, #e9f1f7);
+            min-height: 100vh;
+            color: var(--ink);
+            background:
+                linear-gradient(135deg, rgba(20, 138, 115, 0.14), rgba(180, 35, 24, 0.08)),
+                var(--surface);
         }
+
+        .shell {
+            max-width: 1180px;
+        }
+
+        .top-bar {
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 1.25rem;
+        }
+
+        .eyebrow {
+            color: var(--voltage);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
         .metric-card {
-            border: 0;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            box-shadow: 0 12px 24px rgba(24, 33, 47, 0.08);
         }
+
+        .metric-value {
+            font-size: clamp(2.4rem, 6vw, 4.4rem);
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .metric-unit {
+            color: var(--muted);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .voltage-card {
+            border-top: 5px solid var(--voltage);
+        }
+
+        .current-card {
+            border-top: 5px solid var(--current);
+        }
+
+        .chart-panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            box-shadow: 0 12px 24px rgba(24, 33, 47, 0.08);
+        }
+
+        .chart-wrap {
+            height: 370px;
+        }
+
+        .control-panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fdfefe;
+        }
+
         .status-pill {
             font-size: 0.85rem;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 576px) {
+            .chart-wrap {
+                height: 300px;
+            }
         }
     </style>
 </head>
 <body>
-<div class="container py-4">
-    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4">
+<div class="container shell py-4 py-lg-5">
+    <div class="top-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4">
         <div>
-            <h1 class="fw-bold">IoT Energy Monitoring</h1>
-            <p class="text-muted mb-0">Live feed from NodeMCU device</p>
+            <div class="eyebrow mb-2">Live electrical reading</div>
+            <h1 class="fw-bold mb-2">Energy Monitor</h1>
+            <p class="text-muted mb-0">Voltage is recorded by the device. Current is calculated with 6.8 ohms resistance.</p>
         </div>
         <div class="mt-3 mt-md-0">
             <span class="badge rounded-pill text-bg-primary status-pill" id="last-updated">Waiting for data...</span>
@@ -35,42 +124,47 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card metric-card p-3">
-                <div class="text-muted">Voltage (V)</div>
-                <div class="display-6 fw-semibold" id="voltage">--</div>
+        <div class="col-12 col-lg-6">
+            <div class="metric-card voltage-card p-4 h-100">
+                <div class="metric-label mb-3">Voltage</div>
+                <div class="d-flex align-items-end gap-2">
+                    <div class="metric-value" id="voltage">--</div>
+                    <div class="metric-unit mb-2">V</div>
+                </div>
+                <p class="text-muted mb-0 mt-3">Battery Voltage.</p>
             </div>
         </div>
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card metric-card p-3">
-                <div class="text-muted">Current (A)</div>
-                <div class="display-6 fw-semibold" id="current">--</div>
-            </div>
-        </div>
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card metric-card p-3">
-                <div class="text-muted">Power (W)</div>
-                <div class="display-6 fw-semibold" id="power">--</div>
-            </div>
-        </div>
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card metric-card p-3">
-                <div class="text-muted">Total Energy (Wh)</div>
-                <div class="display-6 fw-semibold" id="energy">--</div>
+        <div class="col-12 col-lg-6">
+            <div class="metric-card current-card p-4 h-100">
+                <div class="metric-label mb-3"> Current</div>
+                <div class="d-flex align-items-end gap-2">
+                    <div class="metric-value" id="current">--</div>
+                    <div class="metric-unit mb-2">A</div>
+                </div>
+                <p class="text-muted mb-0 mt-3">Measured Current of the load</p>
             </div>
         </div>
     </div>
 
-    <div class="row mt-4">
+    <div class="row g-3 mt-2">
         <div class="col-12 col-lg-8">
-            <div class="card metric-card p-3">
-                <h5 class="mb-3">Power over time</h5>
-                <canvas id="powerChart" height="150"></canvas>
+            <div class="chart-panel p-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">Voltage and current history</h5>
+                        <p class="text-muted mb-0">Recent readings update every 5 seconds.</p>
+                    </div>
+                    <div class="text-muted small">I = V </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="readingChart"></canvas>
+                </div>
             </div>
         </div>
         <div class="col-12 col-lg-4 mt-3 mt-lg-0">
-            <div class="card metric-card p-3">
-                <h5 class="mb-3">Fan Control</h5>
+            <div class="control-panel p-4 h-100">
+                <h5 class="fw-bold mb-1">Fan Control</h5>
+                <p class="text-muted">Send the latest command to the fan.</p>
                 <div class="d-grid gap-2">
                     <button class="btn btn-success" id="fan-on">Turn Fan ON</button>
                     <button class="btn btn-danger" id="fan-off">Turn Fan OFF</button>
@@ -88,35 +182,74 @@
 
     const voltageEl = document.getElementById("voltage");
     const currentEl = document.getElementById("current");
-    const powerEl = document.getElementById("power");
-    const energyEl = document.getElementById("energy");
     const lastUpdatedEl = document.getElementById("last-updated");
     const fanStatusEl = document.getElementById("fan-status");
 
-    const ctx = document.getElementById("powerChart");
-    const powerChart = new Chart(ctx, {
+    const ctx = document.getElementById("readingChart");
+    const readingChart = new Chart(ctx, {
         type: "line",
         data: {
             labels: [],
             datasets: [
                 {
-                    label: "Power (W)",
+                    label: "Voltage (V)",
                     data: [],
-                    borderColor: "#0d6efd",
-                    backgroundColor: "rgba(13, 110, 253, 0.1)",
-                    tension: 0.3,
-                    fill: true,
+                    borderColor: "#148a73",
+                    backgroundColor: "rgba(20, 138, 115, 0.12)",
+                    pointRadius: 3,
+                    tension: 0.35,
+                    yAxisID: "voltageAxis",
+                },
+                {
+                    label: "Current (A)",
+                    data: [],
+                    borderColor: "#b42318",
+                    backgroundColor: "rgba(180, 35, 24, 0.12)",
+                    pointRadius: 3,
+                    tension: 0.35,
+                    yAxisID: "currentAxis",
                 },
             ],
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: "index",
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        usePointStyle: true,
+                        boxWidth: 8,
+                    },
+                },
+            },
             scales: {
                 x: {
                     ticks: { maxTicksLimit: 6 },
+                    grid: { color: "rgba(100, 112, 132, 0.12)" },
                 },
-                y: {
+                voltageAxis: {
+                    type: "linear",
+                    position: "left",
                     beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Voltage (V)",
+                    },
+                    grid: { color: "rgba(100, 112, 132, 0.12)" },
+                },
+                currentAxis: {
+                    type: "linear",
+                    position: "right",
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Current (A)",
+                    },
+                    grid: { drawOnChartArea: false },
                 },
             },
         },
@@ -144,8 +277,6 @@
             const data = payload.data;
             voltageEl.textContent = formatNumber(data.voltage);
             currentEl.textContent = formatNumber(data.current);
-            powerEl.textContent = formatNumber(data.power);
-            energyEl.textContent = formatNumber(data.energy);
             lastUpdatedEl.textContent = `Last updated: ${formatTime(data.created_at)}`;
             lastUpdatedEl.className = "badge rounded-pill text-bg-success status-pill";
         } catch (error) {
@@ -162,9 +293,10 @@
                 return;
             }
             const data = payload.data.slice().reverse();
-            powerChart.data.labels = data.map((item) => formatTime(item.created_at));
-            powerChart.data.datasets[0].data = data.map((item) => item.power);
-            powerChart.update();
+            readingChart.data.labels = data.map((item) => formatTime(item.created_at));
+            readingChart.data.datasets[0].data = data.map((item) => item.voltage);
+            readingChart.data.datasets[1].data = data.map((item) => item.current);
+            readingChart.update();
         } catch (error) {
             // swallow
         }

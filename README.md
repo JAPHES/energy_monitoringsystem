@@ -4,9 +4,9 @@ IoT energy monitoring dashboard with REST APIs for NodeMCU/ESP8266 devices and a
 
 ## Features
 
-- Stores voltage, current, power, and energy readings.
-- Shows latest metrics on a web dashboard.
-- Plots recent power history in a live-updating chart.
+- Stores voltage readings and automatically calculates current.
+- Shows latest voltage and calculated current on a web dashboard.
+- Plots recent voltage and current history in a live-updating chart.
 - Accepts fan control commands (`on` / `off`) through API.
 
 ## Requirements
@@ -56,16 +56,13 @@ Base URL (local): `http://127.0.0.1:8000`
 
 ### `POST /api/energy/`
 
-Creates a new energy reading.
+Creates a new voltage reading. Current is calculated automatically using a fixed `6.8 ohm` resistance.
 
 Request JSON:
 
 ```json
 {
-  "voltage": 230.5,
-  "current": 1.2,
-  "power": 276.6,
-  "energy": 125.4
+  "voltage": 230.5
 }
 ```
 
@@ -110,7 +107,7 @@ Valid values: `"on"` or `"off"` (case-insensitive). Invalid values return valida
 ```bash
 curl -X POST http://127.0.0.1:8000/api/energy/ \
   -H "Content-Type: application/json" \
-  -d "{\"voltage\":230.5,\"current\":1.2,\"power\":276.6,\"energy\":125.4}"
+  -d "{\"voltage\":230.5}"
 
 curl -X GET http://127.0.0.1:8000/api/energy/latest/
 

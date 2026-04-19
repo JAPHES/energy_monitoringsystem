@@ -5,7 +5,7 @@ from .models import EnergyData, FanState
 
 @admin.register(EnergyData)
 class EnergyDataAdmin(admin.ModelAdmin):
-    list_display = ("id", "voltage", "current", "power", "energy", "created_at")
+    list_display = ("id", "voltage", "current", "created_at")
     list_filter = ("created_at",)
     search_fields = ("id",)
 

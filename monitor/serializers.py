@@ -6,8 +6,18 @@ from .models import EnergyData, FanState
 class EnergyDataSerializer(serializers.ModelSerializer):
     class Meta:
         model = EnergyData
-        fields = ["id", "voltage", "current", "power", "energy", "created_at"]
-        read_only_fields = ["id", "created_at"]
+        fields = ["id", "voltage", "current", "created_at"]
+        read_only_fields = ["id", "current", "created_at"]
+
+    def validate_voltage(self, value: float) -> float:
+        if value < 0:
+            raise serializers.ValidationError("Voltage cannot be negative.")
+        return value
+
+    def create(self, validated_data):
+        voltage = validated_data["voltage"]
+        validated_data["current"] = voltage / EnergyData.RESISTANCE_OHMS
+        return super().create(validated_data)
 
 
 class FanStateSerializer(serializers.ModelSerializer):

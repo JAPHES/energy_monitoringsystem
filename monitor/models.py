@@ -2,17 +2,17 @@
 
 
 class EnergyData(models.Model):
+    RESISTANCE_OHMS = 6.8
+
     voltage = models.FloatField()
     current = models.FloatField()
-    power = models.FloatField()
-    energy = models.FloatField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self) -> str:
-        return f"EnergyData({self.power} W @ {self.created_at:%Y-%m-%d %H:%M:%S})"
+        return f"EnergyData({self.voltage} V, {self.current} A @ {self.created_at:%Y-%m-%d %H:%M:%S})"
 
 
 class FanState(models.Model):
